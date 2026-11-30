@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim AS build
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip \
+    && apt-get install -y --no-install-recommends unzip python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /source
@@ -10,6 +10,15 @@ RUN unzip -q /tmp/vamos.zip -d /tmp/vamos-source \
     && cp -a "/tmp/vamos-source/Vamos_MVP_Fullstack_1.9.7 (1)/." /source/ \
     && cp /source/backend/revision-sofia.html /source/admin/revision-sofia.html \
     && cp /source/backend/revision-sofia.js /source/admin/revision-sofia.js
+
+COPY tool /security-tools
+RUN python3 /security-tools/sofia-review/prepare.py /source \
+    && python3 /security-tools/chat-expiry/apply.py /source \
+    && python3 /security-tools/admin-users/apply.py /source \
+    && python3 /security-tools/women-mode/apply.py /source \
+    && python3 /security-tools/security-sofia/apply.py /source \
+    && python3 /security-tools/security-pilot/apply.py /source \
+    && python3 /security-tools/security-sofia/verify_source.py /source
 
 WORKDIR /source/backend
 RUN npm ci
