@@ -1,0 +1,64 @@
+name: Verificar seguridad del piloto
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tool/security-pilot/**'
+      - '.github/workflows/security-pilot.yml'
+      - 'render-api-build.sh'
+      - 'Dockerfile'
+  pull_request:
+    paths:
+      - 'tool/security-pilot/**'
+      - '.github/workflows/security-pilot.yml'
+      - 'render-api-build.sh'
+      - 'Dockerfile'
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: vamos_test
+          POSTGRES_USER: vamos_test
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vamos_test -d vamos_test"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruir API como en Render
+        run: |
+          unzip -q Vamos_MVP_Fullstack_1.9.7_Revision_Sofia.zip -d original
+          mv 'original/Vamos_MVP_Fullstack_1.9.7 (1)' proyecto
+          python3 tool/sofia-review/prepare.py proyecto
+          python3 tool/chat-expiry/apply.py proyecto
+          python3 tool/admin-users/apply.py proyecto
+          python3 tool/women-mode/apply.py proyecto
+          python3 tool/security-sofia/apply.py proyecto
+          python3 tool/security-pilot/apply.py proyecto
+          python3 tool/security-sofia/verify_source.py proyecto
+          printf '%s\n' '{"extends":"./tsconfig.json","compilerOptions":{"rootDir":"./src"},"include":["src/**/*.ts"],"exclude":["node_modules","dist","test","src/**/*.spec.ts"]}' > proyecto/backend/tsconfig.build.json
+      - run: npm ci --include=dev
+        working-directory: proyecto/backend
+      - run: npm run build && npm test -- --runInBand
+        working-directory: proyecto/backend
+      - name: Dependencias de producción
+        run: npm audit --omit=dev --audit-level=moderate
+        working-directory: proyecto/backend
+      - name: Integración en base efímera
+        run: |
+          node test/integration.cjs
+          node test/security-pilot.cjs
+        working-directory: proyecto/backend
+        env:
+          TEST_DATABASE_URL: postgresql://vamos_test:ephemeral-ci-only@127.0.0.1:5432/vamos_test

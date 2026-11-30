@@ -20,6 +20,7 @@ python3 "$repo_dir/tool/chat-expiry/apply.py" "$project_dir"
 python3 "$repo_dir/tool/admin-users/apply.py" "$project_dir"
 python3 "$repo_dir/tool/women-mode/apply.py" "$project_dir"
 python3 "$repo_dir/tool/security-sofia/apply.py" "$project_dir"
+python3 "$repo_dir/tool/security-pilot/apply.py" "$project_dir"
 python3 "$repo_dir/tool/security-sofia/verify_source.py" "$project_dir"
 test -f "$project_dir/backend/src/review-panel.ts"
 

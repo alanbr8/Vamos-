@@ -35,6 +35,7 @@ jobs:
         run: python3 tool/women-mode/apply.py proyecto
       - run: python3 tool/admin-users/apply.py proyecto
       - run: python3 tool/security-sofia/apply.py proyecto
+      - run: python3 tool/security-pilot/apply.py proyecto
       - run: python3 tool/security-sofia/verify_source.py proyecto
       - run: python3 tool/security-sofia/test_verify_apk.py
       - run: python3 tool/security-sofia/test_cloud_signing.py
