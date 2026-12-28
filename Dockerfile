@@ -18,6 +18,7 @@ RUN python3 /security-tools/sofia-review/prepare.py /source \
     && python3 /security-tools/women-mode/apply.py /source \
     && python3 /security-tools/security-sofia/apply.py /source \
     && python3 /security-tools/security-pilot/apply.py /source \
+    && python3 /security-tools/identity-consent/apply.py /source \
     && python3 /security-tools/security-sofia/verify_source.py /source
 
 WORKDIR /source/backend

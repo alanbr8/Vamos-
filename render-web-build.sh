@@ -17,6 +17,7 @@ python3 "$PWD/tool/chat-expiry/apply.py" "$project_dir"
 python3 "$PWD/tool/women-mode/apply.py" "$project_dir"
 python3 "$PWD/tool/security-sofia/apply.py" "$project_dir"
 python3 "$PWD/tool/aplicar_credito_ingenix.py" "$project_dir/vamos_app"
+python3 "$PWD/tool/identity-consent/apply.py" "$project_dir" --app
 
 if [[ ! -x "$flutter_dir/bin/flutter" ]]; then
   rm -rf "$flutter_dir"

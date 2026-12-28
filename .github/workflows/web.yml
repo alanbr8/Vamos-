@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - 'tool/identity-consent/**'
+      - '.github/workflows/web.yml'
 
 permissions:
   contents: read
@@ -34,6 +38,9 @@ jobs:
 
       - name: Agregar crédito INGENIX
         run: python3 tool/aplicar_credito_ingenix.py proyecto/vamos_app
+
+      - name: Aplicar identidad y consentimientos
+        run: python3 tool/identity-consent/apply.py proyecto --app
 
       - name: Preparar plataforma web
         run: flutter create --platforms=web --project-name=vamos_app .
