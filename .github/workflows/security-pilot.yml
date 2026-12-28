@@ -4,12 +4,14 @@ on:
   push:
     paths:
       - 'tool/security-pilot/**'
+      - 'tool/identity-consent/**'
       - '.github/workflows/security-pilot.yml'
       - 'render-api-build.sh'
       - 'Dockerfile'
   pull_request:
     paths:
       - 'tool/security-pilot/**'
+      - 'tool/identity-consent/**'
       - '.github/workflows/security-pilot.yml'
       - 'render-api-build.sh'
       - 'Dockerfile'
@@ -46,6 +48,7 @@ jobs:
           python3 tool/women-mode/apply.py proyecto
           python3 tool/security-sofia/apply.py proyecto
           python3 tool/security-pilot/apply.py proyecto
+          python3 tool/identity-consent/apply.py proyecto
           python3 tool/security-sofia/verify_source.py proyecto
           printf '%s\n' '{"extends":"./tsconfig.json","compilerOptions":{"rootDir":"./src"},"include":["src/**/*.ts"],"exclude":["node_modules","dist","test","src/**/*.spec.ts"]}' > proyecto/backend/tsconfig.build.json
       - run: npm ci --include=dev
@@ -59,6 +62,7 @@ jobs:
         run: |
           node test/integration.cjs
           node test/security-pilot.cjs
+          node test/identity-consent.cjs
         working-directory: proyecto/backend
         env:
           TEST_DATABASE_URL: postgresql://vamos_test:ephemeral-ci-only@127.0.0.1:5432/vamos_test

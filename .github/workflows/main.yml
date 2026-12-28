@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'tool/security-sofia/**'
+      - 'tool/identity-consent/**'
       - '.github/workflows/main.yml'
 permissions:
   contents: read
@@ -36,6 +37,7 @@ jobs:
       - run: python3 tool/admin-users/apply.py proyecto
       - run: python3 tool/security-sofia/apply.py proyecto
       - run: python3 tool/security-pilot/apply.py proyecto
+      - run: python3 tool/identity-consent/apply.py proyecto
       - run: python3 tool/security-sofia/verify_source.py proyecto
       - run: python3 tool/security-sofia/test_verify_apk.py
       - run: python3 tool/security-sofia/test_cloud_signing.py
@@ -93,6 +95,8 @@ jobs:
           chmod +x proyecto/vamos_app/android/gradlew
       - name: Aplicar configuración de producción después de generar Android
         run: python3 tool/security-sofia/apply.py proyecto
+      - name: Aplicar identidad y consentimientos
+        run: python3 tool/identity-consent/apply.py proyecto --app
       - run: python3 tool/security-sofia/verify_source.py proyecto
       - name: Configurar Firebase Android
         run: python3 tool/configurar_push_android.py
